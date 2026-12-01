@@ -1,7 +1,15 @@
 {
-  "checked_at": "2026-11-30T09:18:56Z",
+  "checked_at": "2026-12-01T10:24:41Z",
   "source": "https://pokemongolive.com/news/?hl=es",
   "items": [
+    {
+      "id": "https://pokemongolive.com/es/news/clone-special-raid-day-2026",
+      "title": "¡Los Pokémon clones contraatacan durante el Día de incursiones especial: Clones! — Pokémon GO",
+      "date": "",
+      "excerpt": "Incursiones de nivel 1 Clon de Pikachu Incursiones de nivel 3 Clon de Venusaur Clon de Charizard Clon de Blastoise Los siguientes Pokémon aparecerán en las incursiones el sábado 19 de diciembre de 2026 de 14:00 a 17:00 en la hora local. El origen de Mewtwo Acorazado y los clones de Pokémon Mewtwo Acorazado y los clones de Pokémon, como Venusaur, Charizard, Blastoise y Pikachu, tal y como aparecen en la película Pokémon: Mewtwo contraataca - Evolución (2019), vuelven a Pokémon GO.",
+      "url": "https://pokemongolive.com/es/news/clone-special-raid-day-2026",
+      "region_note": "Consulta el anuncio para confirmar si incluye España."
+    },
     {
       "id": "https://pokemongolive.com/es/news/go-battle-league-daydream-destinations",
       "title": "Actualización sobre la Liga Combates GO: Destinos de Ensueño — Pokémon GO",
@@ -30,7 +38,7 @@
       "id": "https://pokemongolive.com/es/news/twilight-wishes-2026",
       "title": "¡Reuníos bajo el cielo estrellado durante Deseos crepusculares! — Pokémon GO",
       "date": "",
-      "excerpt": "Incursiones de nivel 1 Pikachu con corona de sol* Pikachu con corona de luna* Incursiones de nivel 3 Espeon con bufanda de sol* Umbreon con bufanda de luna* Megaincursiones Mega-Beedrill* Mega-Houndoom* Mega-Sableye* Mega-Manectric* * Con un poco de suerte, ¡os podréis encontrar uno variocolor!",
+      "excerpt": "Incursiones de nivel 1 Pikachu con corona de sol* Pikachu con corona de luna* Incursiones de nivel 3 Espeon con bufanda de sol* Umbreon con bufanda de luna* Megaincursiones Mega-Beedrill* Mega-Houndoom* Mega-Sableye* Mega-Manectric* *If you’re lucky, you may encounter a Shiny one!",
       "url": "https://pokemongolive.com/es/news/twilight-wishes-2026",
       "region_note": "Consulta el anuncio para confirmar si incluye España."
     },
