@@ -1,7 +1,15 @@
 {
-  "checked_at": "2026-12-06T16:42:14Z",
+  "checked_at": "2026-12-07T21:10:19Z",
   "source": "https://pokemongolive.com/news/?hl=es",
   "items": [
+    {
+      "id": "https://pokemongolive.com/es/news/new-years-2027",
+      "title": "¡Celebrad el inicio de 2027 con el evento de Año Nuevo de Pokémon GO!",
+      "date": "",
+      "excerpt": "Incursiones de nivel 1 Pikachu con chistera de fiesta* Jigglypuff con lazo* Hoothoot con conjunto de Nochevieja* * Con un poco de suerte, ¡podréis encontrar uno variocolor!",
+      "url": "https://pokemongolive.com/es/news/new-years-2027",
+      "region_note": "Consulta el anuncio para confirmar si incluye España."
+    },
     {
       "id": "https://pokemongolive.com/es/news/clone-special-raid-day-2026",
       "title": "¡Los Pokémon clones contraatacan durante el Día de incursiones especial: Clones! — Pokémon GO",
@@ -48,14 +56,6 @@
       "date": "",
       "excerpt": "Para conseguirla, solo tenéis que transferir un Pokémon de Pokémon GO a Pokémon HOME o a alguno de los juegos de Nintendo Switch Pokémon Let’s Go, Pikachu!",
       "url": "https://pokemongolive.com/es/news/into-the-wild-2026",
-      "region_note": "Consulta el anuncio para confirmar si incluye España."
-    },
-    {
-      "id": "https://pokemongolive.com/es/news/halloween-part-2-2026",
-      "title": "Mega-Sableye se fortalece y Greavard variocolor debuta en Pokémon GO durante Halloween 2026 (parte 2).",
-      "date": "",
-      "excerpt": "Incursiones de nivel 1 Pikachu con gorro y esclavina* Sinistea con lazo* *Con un poco de suerte, ¡podréis encontrar uno variocolor!",
-      "url": "https://pokemongolive.com/es/news/halloween-part-2-2026",
       "region_note": "Consulta el anuncio para confirmar si incluye España."
     }
   ]
