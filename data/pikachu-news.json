@@ -1,7 +1,15 @@
 {
-  "checked_at": "2026-12-15T04:14:01Z",
+  "checked_at": "2026-12-16T03:19:30Z",
   "source": "https://pokemongolive.com/news/?hl=es",
   "items": [
+    {
+      "id": "https://pokemongolive.com/es/news/winter-marathon-warming-up-2027",
+      "title": "¡Preparaos para un año repleto de aventuras con el Maratón invernal: Calentamiento! — Pokémon GO",
+      "date": "",
+      "excerpt": "12 600 PX 12 600 Polvos Estelares 20 Caramelos Raros 10 Caramelos Raros ++ Un encuentro con Pikachu con visera del maratón* Tened en cuenta que la Investigación temporal caduca.",
+      "url": "https://pokemongolive.com/es/news/winter-marathon-warming-up-2027",
+      "region_note": "Consulta el anuncio para confirmar si incluye España."
+    },
     {
       "id": "https://pokemongolive.com/es/news/new-years-2027",
       "title": "¡Celebrad el inicio de 2027 con el evento de Año Nuevo de Pokémon GO!",
@@ -48,14 +56,6 @@
       "date": "",
       "excerpt": "Incursiones de nivel 1 Pikachu con corona de sol* Pikachu con corona de luna* Incursiones de nivel 3 Espeon con bufanda de sol* Umbreon con bufanda de luna* Megaincursiones Mega-Beedrill* Mega-Houndoom* Mega-Sableye* Mega-Manectric* * Con un poco de suerte, ¡podréis encontrar uno variocolor!",
       "url": "https://pokemongolive.com/es/news/twilight-wishes-2026",
-      "region_note": "Consulta el anuncio para confirmar si incluye España."
-    },
-    {
-      "id": "https://pokemongolive.com/es/news/into-the-wild-2026",
-      "title": "¡Es hora de dirigirnos Hacia lo silvestre para vivir una aventura repleta de Pokémon de tipo Acero y Dragón! — Pokémon GO",
-      "date": "",
-      "excerpt": "Para conseguirla, solo tenéis que transferir un Pokémon de Pokémon GO a Pokémon HOME o a alguno de los juegos de Nintendo Switch Pokémon Let’s Go, Pikachu!",
-      "url": "https://pokemongolive.com/es/news/into-the-wild-2026",
       "region_note": "Consulta el anuncio para confirmar si incluye España."
     }
   ]
