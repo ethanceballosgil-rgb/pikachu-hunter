@@ -47,3 +47,18 @@ main{max-width:720px;padding:0 0 24px}
 footer{padding-bottom:18px}
 @media(min-width:650px){.album-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:390px){.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.album-card{min-height:145px}.profile-avatar{width:66px;height:66px}}
+
+
+/* Medallas y trofeos dinámicos */
+.rewards-panel{background:#fffdf5}
+.rewards-intro{font-size:.86rem;color:#666;line-height:1.45}
+.reward-summary{font-size:.82rem;font-weight:850;margin:10px 0}
+.rewards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reward-card{min-height:112px;border:1px solid #e8dfc2;border-radius:13px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;background:#fafafa}
+.reward-card .reward-icon{font-size:1.8rem}
+.reward-card b{font-size:.78rem}
+.reward-card small{font-size:.68rem;color:#777;line-height:1.3}
+.reward-card.unlocked{background:linear-gradient(145deg,#fff8d6,#ffed9a);border-color:#e4c54b}
+.reward-card.locked .reward-icon{filter:grayscale(1);opacity:.55}
+.album-trophy{grid-column:1/-1}
+@media(min-width:560px){.rewards-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
