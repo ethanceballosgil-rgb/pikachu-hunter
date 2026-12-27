@@ -50,7 +50,7 @@ function renderStats(){
 }
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));}catch(e){console.warn(e);}renderStats();}
 function render(){
- if(!list)return;list.innerHTML="";
+ if(!list){renderStats();return;}list.innerHTML="";
  PIKACHUS.forEach((p,index)=>{
   const state=saved[p.id]||{},card=document.createElement("article");card.className="album-card"+(state.owned?" owned":"");
   const number=document.createElement("div");number.className="album-number";number.textContent="PEGATINA Nº "+String(index+1).padStart(3,"0");
@@ -81,7 +81,7 @@ const mapBtn=document.getElementById("mapBtn"),placeInput=document.getElementByI
 if(mapBtn)mapBtn.addEventListener("click",updateMap);
 if(placeInput){placeInput.addEventListener("keydown",event=>{if(event.key==="Enter")updateMap(event);});placeInput.addEventListener("input",()=>placeInput.setCustomValidity(""));}
 document.querySelectorAll(".story").forEach(btn=>btn.addEventListener("click",()=>{
-  document.getElementById("coleccion").scrollIntoView({behavior:"smooth"});
+  const album=document.getElementById("coleccion");if(album)album.scrollIntoView({behavior:"smooth"});else window.location.href="./album.html";
 }));
 document.querySelectorAll(".bottom-nav a").forEach(a=>a.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active");
