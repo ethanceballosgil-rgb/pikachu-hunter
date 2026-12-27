@@ -4,8 +4,47 @@ const STORAGE_KEY="pikachuHunterChecklistV2";
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");}catch(_){saved={};}
 const list=document.getElementById("list");
+const ACHIEVEMENTS_KEY="pikachuHunterUnlockedAchievementsV1";
+const ACHIEVEMENTS=[
+ {id:"first",threshold:1,name:"Primer Pikachu",icon:"🥉",tier:"Bronce"},
+ {id:"ten",threshold:10,name:"Coleccionista",icon:"🥉",tier:"Bronce"},
+ {id:"twentyfive",threshold:25,name:"Cazador experto",icon:"🥈",tier:"Plata"},
+ {id:"fifty",threshold:50,name:"Gran cazador",icon:"🥈",tier:"Plata"},
+ {id:"hundred",threshold:100,name:"Maestro Pikachu",icon:"🥇",tier:"Oro"},
+ {id:"onefifty",threshold:150,name:"Élite Pikachu",icon:"🏅",tier:"Platino"},
+ {id:"twohundred",threshold:200,name:"Leyenda Pikachu",icon:"💎",tier:"Diamante"}
+];
+let unlockedAchievements=[];
+try{unlockedAchievements=JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY)||"[]");if(!Array.isArray(unlockedAchievements))unlockedAchievements=[];}catch(_){unlockedAchievements=[];}
+function recordMilestones(owned){
+ let changed=false;
+ ACHIEVEMENTS.forEach(a=>{if(owned>=a.threshold&&!unlockedAchievements.includes(a.id)){unlockedAchievements.push(a.id);changed=true;}});
+ if(changed){try{localStorage.setItem(ACHIEVEMENTS_KEY,JSON.stringify(unlockedAchievements));}catch(e){console.warn(e);}}
+}
+function renderRewards(owned,total){
+ const grid=document.getElementById("rewardsGrid"),summary=document.getElementById("rewardSummary");
+ if(!grid)return;
+ const complete=total>0&&owned===total;
+ const earned=unlockedAchievements.length+(complete?1:0);
+ if(summary)summary.textContent=earned+" de "+(ACHIEVEMENTS.length+1)+" logros desbloqueados";
+ grid.innerHTML="";
+ ACHIEVEMENTS.forEach(a=>{
+  const unlocked=unlockedAchievements.includes(a.id),card=document.createElement("article");
+  card.className="reward-card"+(unlocked?" unlocked":" locked");
+  const icon=document.createElement("span");icon.className="reward-icon";icon.textContent=unlocked?a.icon:"🔒";
+  const name=document.createElement("b");name.textContent=a.name;
+  const tier=document.createElement("small");tier.textContent=unlocked?a.tier+" · Desbloqueada": "Consigue "+a.threshold+" Pikachu";
+  card.append(icon,name,tier);grid.append(card);
+ });
+ const trophy=document.createElement("article");trophy.className="reward-card album-trophy"+(complete?" unlocked":" locked");
+ const trophyIcon=document.createElement("span");trophyIcon.className="reward-icon";trophyIcon.textContent=complete?"🏆":"🔒";
+ const trophyName=document.createElement("b");trophyName.textContent="Álbum completo";
+ const trophyText=document.createElement("small");trophyText.textContent=complete?"¡Todos los Pikachu conseguidos!": "Te faltan "+Math.max(0,total-owned)+" Pikachu";
+ trophy.append(trophyIcon,trophyName,trophyText);grid.append(trophy);
+}
 function renderStats(){
  const total=PIKACHUS.length,owned=PIKACHUS.filter(p=>saved[p.id]?.owned).length,pct=total?Math.round(owned/total*100):0;
+ recordMilestones(owned);renderRewards(owned,total);
  [["ownedCount",owned],["ownedCountTop",owned],["totalCount",total],["totalCountTop",total],["percent",pct+"%"],["percentTop",pct+"%"]].forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
  const bar=document.getElementById("progressBar");if(bar)bar.style.width=pct+"%";
 }
