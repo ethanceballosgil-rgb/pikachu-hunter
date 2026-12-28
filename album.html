@@ -126,12 +126,20 @@ fileInput.addEventListener("change",async()=>{
   rows.forEach(row=>{const p=matchImportedName(row);if(p)found.set(p.id,p)});
   let added=0;const skipped=[];
   for(const rawName of unknownRows){
-   const answer=window.prompt("No reconozco este registro:\n\n"+rawName+"\n\nSi es un Pikachu que todavía no está en el álbum, escribe el nombre que quieres darle. Pulsa Cancelar o déjalo vacío para omitirlo.");
-   if(answer===null||!answer.trim()){skipped.push(rawName);continue;}
-   const clean=answer.trim();const existing=matchImportedName(clean);
+   const clean=rawName.trim();
+   // Si el registro identifica claramente a Pikachu, crear la nueva variante automáticamente.
+   if(/(^|\\b)pikachu(\\b|$)/i.test(clean)){
+    const base=norm(clean).replace(/\\s+/g,"-").slice(0,48)||"pikachu-nuevo";let id="custom-"+base;let suffix=2;while(PIKACHUS.some(p=>p.id===id)){id="custom-"+base+"-"+suffix++;}
+    const entry={id,name:clean,type:"Nuevo · detectado en Pokémon GO"};PIKACHUS.push(entry);customEntries.push(entry);found.set(id,entry);added++;continue;
+   }
+   // Si no se puede saber si es Pikachu, preguntar antes de modificar el álbum.
+   const answer=window.prompt("No puedo identificar este registro:\\n\\n"+clean+"\\n\\n¿Puedes decirme qué Pokémon o forma es? Si es un Pikachu nuevo, escribe su nombre; si no, pulsa Cancelar.");
+   if(answer===null||!answer.trim()){skipped.push(clean);continue;}
+   const confirmed=answer.trim();const existing=matchImportedName(confirmed);
    if(existing){found.set(existing.id,existing);continue;}
-   const base=norm(clean).replace(/\s+/g,"-").slice(0,48)||"pikachu-nuevo";let id="custom-"+base;let suffix=2;while(PIKACHUS.some(p=>p.id===id)){id="custom-"+base+"-"+suffix++;}
-   const entry={id,name:clean,type:"Nuevo · importado"};PIKACHUS.push(entry);customEntries.push(entry);found.set(id,entry);added++;
+   if(!/pikachu/i.test(confirmed)){skipped.push(clean);continue;}
+   const base=norm(confirmed).replace(/\\s+/g,"-").slice(0,48)||"pikachu-nuevo";let id="custom-"+base;let suffix=2;while(PIKACHUS.some(p=>p.id===id)){id="custom-"+base+"-"+suffix++;}
+   const entry={id,name:confirmed,type:"Nuevo · confirmado"};PIKACHUS.push(entry);customEntries.push(entry);found.set(id,entry);added++;
   }
   localStorage.setItem(CUSTOM_KEY,JSON.stringify(customEntries));
   pendingImport=[...found.keys()];
