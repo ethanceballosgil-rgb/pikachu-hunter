@@ -37,12 +37,32 @@ button:disabled{opacity:.35;cursor:default}
 .progress{max-width:760px;margin:12px auto 0;background:#e4ddc8;border-radius:30px;height:7px;overflow:hidden}
 #bar{height:100%;width:0;background:#d6a900;transition:width .2s}
 .footer{max-width:760px;margin:10px auto;color:#746b55;font-size:.75rem;text-align:center}
+.import-panel{max-width:760px;margin:16px auto;padding:14px;background:#fffdf5;border:1.5px solid #d7c99c;border-radius:14px}
+.import-panel h2{font-size:1rem;margin:0 0 7px}.import-panel p{font-size:.82rem;line-height:1.45;color:#655d48;margin:7px 0 11px}
+.import-file{display:inline-block;background:#facc15;color:#302600;padding:11px 14px;border-radius:10px;font-weight:850;font-size:.88rem;cursor:pointer}
+#importStatus{font-size:.82rem;margin-top:10px;color:#554b30}#importPreview{margin-top:10px;padding-top:10px;border-top:1px solid #e9e0c8}
+#importPreview button{margin:4px 5px 0 0}.import-panel .secondary{background:#e8e1cf;color:#393322}
+.import-note{font-size:.72rem!important;color:#766d57!important}
+
 @media(max-width:390px){.book{padding:10px}.grid{gap:10px 8px}.slot{grid-template-columns:minmax(0,1fr) 28px;min-height:145px}.sticker .emoji{font-size:2.1rem}.sticker .name{font-size:.68rem}.mark input{width:20px;height:20px}}
 </style>
 </head>
 <body>
 <header><a href="./index.html">← Pikachu Hunter</a><h1>📖 Álbum Pikachu</h1></header>
 <p class="subtitle">Marca la casilla de cada Pikachu que ya tienes. Puedes pasar las páginas y tu progreso se guarda en este móvil.</p>
+<section class="import-panel" aria-labelledby="importTitle">
+ <h2 id="importTitle">🔄 Importar colección de Pokémon GO</h2>
+ <p>Cuando tengas un archivo de datos que incluya tu colección, selecciónalo aquí. Primero veremos qué Pikachu reconoce el álbum y tú confirmarás antes de marcar nada.</p>
+ <label class="import-file" for="collectionFile">Seleccionar archivo JSON o CSV</label>
+ <input id="collectionFile" type="file" accept=".json,.csv,application/json,text/csv">
+ <p class="import-note">Privacidad: el archivo se procesa en este móvil; no se envía a ningún servidor. Todavía no hemos confirmado el formato de la copia de datos de Niantic, por lo que algunos archivos podrían no ser compatibles.</p>
+ <div id="importStatus" role="status" aria-live="polite"></div>
+ <div id="importPreview" hidden>
+  <p id="importSummary"></p>
+  <button id="confirmImport" type="button">Confirmar y marcar los Pikachu reconocidos</button>
+  <button id="cancelImport" type="button" class="secondary">Cancelar</button>
+ </div>
+</section>
 <section class="book">
  <div class="page-head"><strong>COLECCIÓN DE PEGATINAS</strong><span class="count" id="count">0 de 212 conseguidos</span></div>
  <div class="grid" id="grid"></div>
@@ -58,6 +78,68 @@ const PIKACHUS=[{"id":"costume-1","name":"Sombrero de Papá Noel","type":"Disfra
 const KEY="pikachuHunterChecklistV2";
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 const PER_PAGE=4;let page=0;let filtered=PIKACHUS.slice();
+let pendingImport=[];
+const fileInput=document.getElementById("collectionFile");
+const importStatus=document.getElementById("importStatus");
+const importPreview=document.getElementById("importPreview");
+const importSummary=document.getElementById("importSummary");
+function norm(value){return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g," ").trim()}
+function readRows(data){
+ if(Array.isArray(data))return data;
+ if(data&&Array.isArray(data.pokemon))return data.pokemon;
+ if(data&&Array.isArray(data.collection))return data.collection;
+ if(data&&Array.isArray(data.data))return data.data;
+ throw new Error("No se encontró una lista de Pokémon reconocible en el JSON.");
+}
+function rowName(row){
+ if(typeof row==="string")return row;
+ if(!row||typeof row!=="object")return "";
+ const base=row.name??row.pokemon??row.species??row.pokemon_name??row.form??"";
+ const costume=row.costume??row.costume_name??row.hat??"";
+ const shiny=row.shiny===true||row.is_shiny===true||String(row.shiny).toLowerCase()==="true";
+ return [base,costume,shiny?"variocolor":""].filter(Boolean).join(" ");
+}
+function parseCsv(text){
+ const lines=text.replace(/^\\uFEFF/,"").split(/\\r?\\n/).filter(x=>x.trim());
+ if(!lines.length)throw new Error("El CSV está vacío.");
+ const split=line=>{const out=[];let cell="",quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===","&&!quoted){out.push(cell.trim());cell=""}else cell+=c}out.push(cell.trim());return out};
+ const headers=split(lines[0]).map(norm);
+ const nameIndex=headers.findIndex(h=>["name","pokemon","species","pokemon name","nombre"].includes(h));
+ if(nameIndex<0)throw new Error('El CSV debe tener una columna "name", "pokemon", "species" o "nombre".');
+ return lines.slice(1).map(line=>{const cells=split(line);return cells[nameIndex]||""}).filter(Boolean);
+}
+function matchImportedName(value){
+ const key=norm(value);
+ if(!key)return null;
+ const exact=PIKACHUS.find(p=>norm(p.name)===key);
+ if(exact)return exact;
+ const aliases={"pikachu":"normal","pikachu normal":"normal","pikachu shiny":"shiny-normal","pikachu variocolor":"shiny-normal","pikachu dynamax":"dynamax","pikachu dinamax":"dynamax","pikachu gigantamax":"gigantamax","pikachu gigamax":"gigantamax"};
+ const id=aliases[key];return id?PIKACHUS.find(p=>p.id===id):null;
+}
+fileInput.addEventListener("change",async()=>{
+ pendingImport=[];importPreview.hidden=true;importStatus.textContent="";
+ const file=fileInput.files?.[0];if(!file)return;
+ try{
+  const raw=await file.text();let rows;
+  if(file.name.toLowerCase().endsWith(".csv"))rows=parseCsv(raw);
+  else rows=readRows(JSON.parse(raw)).map(rowName);
+  const found=new Map();
+  rows.forEach(row=>{const p=matchImportedName(row);if(p)found.set(p.id,p)});
+  pendingImport=[...found.keys()];
+  const unknown=rows.length-found.size;
+  if(!pendingImport.length)throw new Error("No he podido reconocer ningún Pikachu. El formato puede no ser compatible; no se ha cambiado el álbum.");
+  importSummary.textContent="He reconocido "+pendingImport.length+" entradas distintas del álbum. "+unknown+" filas no se han podido identificar. Revisa el resultado antes de confirmar.";
+  importStatus.textContent="Vista previa preparada. Aún no se ha marcado nada.";
+  importPreview.hidden=false;
+ }catch(error){importStatus.textContent=error.message||"No se pudo leer el archivo.";pendingImport=[];}
+});
+document.getElementById("confirmImport").addEventListener("click",()=>{
+ pendingImport.forEach(id=>{saved[id]=saved[id]||{};saved[id].owned=true});
+ persist();render();importStatus.textContent="Importación aplicada: "+pendingImport.length+" Pikachu marcados. Revisa las coincidencias por si el archivo usaba nombres distintos.";
+ importPreview.hidden=true;fileInput.value="";pendingImport=[];
+});
+document.getElementById("cancelImport").addEventListener("click",()=>{pendingImport=[];importPreview.hidden=true;fileInput.value="";importStatus.textContent="Importación cancelada; el álbum no ha cambiado."});
+
 const grid=document.getElementById("grid");
 const searchInput=document.getElementById("search");
 function persist(){localStorage.setItem(KEY,JSON.stringify(saved));updateCount()}
