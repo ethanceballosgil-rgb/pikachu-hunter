@@ -52,16 +52,12 @@ button:disabled{opacity:.35;cursor:default}
 <p class="subtitle">Marca la casilla de cada Pikachu que ya tienes. Puedes pasar las páginas y tu progreso se guarda en este móvil.</p>
 <section class="import-panel" aria-labelledby="importTitle">
  <h2 id="importTitle">🔄 Importar colección de Pokémon GO</h2>
- <p>Cuando tengas un archivo de datos que incluya tu colección, selecciónalo aquí. Primero veremos qué Pikachu reconoce el álbum y tú confirmarás antes de marcar nada.</p>
+ <p>Selecciona un archivo de datos de tu colección. El álbum marcará automáticamente los Pikachu que reconozca, sin pedirte confirmación.</p>
  <label class="import-file" for="collectionFile">Seleccionar archivo JSON o CSV</label>
  <input id="collectionFile" type="file" accept=".json,.csv,application/json,text/csv">
  <p class="import-note">Privacidad: el archivo se procesa en este móvil; no se envía a ningún servidor. Todavía no hemos confirmado el formato de la copia de datos de Niantic, por lo que algunos archivos podrían no ser compatibles.</p>
  <div id="importStatus" role="status" aria-live="polite"></div>
- <div id="importPreview" hidden>
-  <p id="importSummary"></p>
-  <button id="confirmImport" type="button">Confirmar y marcar los Pikachu reconocidos</button>
-  <button id="cancelImport" type="button" class="secondary">Cancelar</button>
- </div>
+ <div id="importPreview" hidden><p id="importSummary"></p></div>
 </section>
 <section class="book">
  <div class="page-head"><strong>COLECCIÓN DE PEGATINAS</strong><span class="count" id="count">0 de 212 conseguidos</span></div>
@@ -127,18 +123,15 @@ fileInput.addEventListener("change",async()=>{
   rows.forEach(row=>{const p=matchImportedName(row);if(p)found.set(p.id,p)});
   pendingImport=[...found.keys()];
   const unknown=rows.length-found.size;
-  if(!pendingImport.length)throw new Error("No he podido reconocer ningún Pikachu. El formato puede no ser compatible; no se ha cambiado el álbum.");
-  importSummary.textContent="He reconocido "+pendingImport.length+" entradas distintas del álbum. "+unknown+" filas no se han podido identificar. Revisa el resultado antes de confirmar.";
-  importStatus.textContent="Vista previa preparada. Aún no se ha marcado nada.";
+  if(!pendingImport.length)throw new Error("No he podido reconocer ningún Pikachu. El formato puede no ser compatible; el álbum no se ha cambiado.");
+  pendingImport.forEach(id=>{saved[id]=saved[id]||{};saved[id].owned=true});
+  persist();render();
+  importSummary.textContent="Se han marcado automáticamente "+pendingImport.length+" Pikachu del álbum. "+unknown+" filas no se han podido identificar.";
+  importStatus.textContent="Importación automática completada.";
   importPreview.hidden=false;
  }catch(error){importStatus.textContent=error.message||"No se pudo leer el archivo.";pendingImport=[];}
+ fileInput.value="";
 });
-document.getElementById("confirmImport").addEventListener("click",()=>{
- pendingImport.forEach(id=>{saved[id]=saved[id]||{};saved[id].owned=true});
- persist();render();importStatus.textContent="Importación aplicada: "+pendingImport.length+" Pikachu marcados. Revisa las coincidencias por si el archivo usaba nombres distintos.";
- importPreview.hidden=true;fileInput.value="";pendingImport=[];
-});
-document.getElementById("cancelImport").addEventListener("click",()=>{pendingImport=[];importPreview.hidden=true;fileInput.value="";importStatus.textContent="Importación cancelada; el álbum no ha cambiado."});
 
 const grid=document.getElementById("grid");
 const searchInput=document.getElementById("search");
